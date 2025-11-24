@@ -1,0 +1,32 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  # Define a box baseada em Ubuntu 22.04, que é um ambiente estável e comum.
+  config.vm.box = "ubuntu/jammy64"
+  
+  # Configura o nome da máquina virtual
+  config.vm.hostname = "p2pnet-dev"
+
+  # Configura a rede privada para simular um ambiente de rede local
+  # O endereço 192.168.56.21 é o endereço padrão do Servidor de Peers no enunciado.
+  # Vamos usar 192.168.56.101 para o peer de desenvolvimento.
+  config.vm.network "private_network", ip: "192.168.56.101"
+
+  # Provisionamento: Instalação do GCC e outras ferramentas necessárias
+  config.vm.provision "shell", inline: <<-SHELL
+    echo "Provisionando ambiente de desenvolvimento para p2pnet..."
+    sudo apt update
+    sudo apt install -y build-essential git
+    echo "GCC e Git instalados."
+  SHELL
+
+  # Mapeamento de pasta: Sincroniza a pasta do projeto local com a pasta /home/vagrant/p2pnet na VM
+  config.vm.synced_folder ".", "/home/vagrant/p2pnet"
+
+  # Configurações de recursos (opcional, mas recomendado)
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = "1024"
+    vb.cpus = "1"
+  end
+end
